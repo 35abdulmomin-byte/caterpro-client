@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import type { Booking } from "@/components/BookingList";
 import { api } from "@/lib/api";
 
@@ -9,10 +10,22 @@ export default function BookingDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const [b, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     api(`/api/bookings/${id}`).then((r) => setBooking(r.data)).catch((e) => setError(e.message));
   }, [id]);
+
+  async function pay() {
+    setPaying(true);
+    try {
+      const r = await api("/api/payments/checkout", "POST", { bookingId: id });
+      window.location.assign(r.url);
+    } catch (e) {
+      toast.error((e as Error).message);
+      setPaying(false);
+    }
+  }
 
   if (error) return <p className="py-20 text-center">{error}</p>;
   if (!b) return <p className="py-20 text-center">Loading...</p>;
@@ -41,6 +54,11 @@ export default function BookingDetailsPage() {
           </div>
         ))}
       </dl>
+      {b.bookingStatus === "completed" && b.paymentStatus !== "paid" && (
+        <button type="button" onClick={pay} disabled={paying} className="mt-6 w-full rounded-lg bg-leaf py-3 font-semibold text-white disabled:opacity-60">
+          {paying ? "Opening payment..." : `Pay ${b.totalAmount} BDT`}
+        </button>
+      )}
     </section>
   );
 }
