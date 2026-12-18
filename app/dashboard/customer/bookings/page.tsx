@@ -1,5 +1,5 @@
 import BookingList from "@/components/BookingList";
 
-export default function ManagerBookingsPage() {
-  return <BookingList role="manager" />;
+export default function CustomerBookingsPage() {
+  return <BookingList role="customer" />;
 }
