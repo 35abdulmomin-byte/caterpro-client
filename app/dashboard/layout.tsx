@@ -20,7 +20,11 @@ const menus: Record<string, { href: string; label: string }[]> = {
     { href: "/dashboard/manager/events", label: "Events" },
     { href: "/dashboard/manager/payments", label: "Payments" },
   ],
-  admin: [{ href: "/dashboard/admin", label: "Overview" }],
+  admin: [
+    { href: "/dashboard/admin", label: "Overview" },
+    { href: "/dashboard/admin/managers", label: "Managers" },
+    { href: "/dashboard/admin/customers", label: "Customers" },
+  ],
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
