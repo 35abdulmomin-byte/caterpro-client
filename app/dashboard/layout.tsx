@@ -24,6 +24,8 @@ const menus: Record<string, { href: string; label: string }[]> = {
     { href: "/dashboard/admin", label: "Overview" },
     { href: "/dashboard/admin/managers", label: "Managers" },
     { href: "/dashboard/admin/customers", label: "Customers" },
+    { href: "/dashboard/admin/packages", label: "Packages" },
+    { href: "/dashboard/admin/categories", label: "Categories" },
   ],
 };
 
