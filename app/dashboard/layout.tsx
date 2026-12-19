@@ -12,6 +12,7 @@ const menus: Record<string, { href: string; label: string }[]> = {
     { href: "/packages", label: "Explore packages" },
     { href: "/dashboard/customer/bookings", label: "My bookings" },
     { href: "/dashboard/customer/payments", label: "Payments" },
+    { href: "/dashboard/customer/profile", label: "Profile" },
   ],
   manager: [
     { href: "/dashboard/manager", label: "Overview" },
@@ -19,6 +20,7 @@ const menus: Record<string, { href: string; label: string }[]> = {
     { href: "/dashboard/manager/bookings", label: "Booking requests" },
     { href: "/dashboard/manager/events", label: "Events" },
     { href: "/dashboard/manager/payments", label: "Payments" },
+    { href: "/dashboard/manager/profile", label: "Profile" },
   ],
   admin: [
     { href: "/dashboard/admin", label: "Overview" },
@@ -26,6 +28,9 @@ const menus: Record<string, { href: string; label: string }[]> = {
     { href: "/dashboard/admin/customers", label: "Customers" },
     { href: "/dashboard/admin/packages", label: "Packages" },
     { href: "/dashboard/admin/categories", label: "Categories" },
+    { href: "/dashboard/admin/bookings", label: "Bookings" },
+    { href: "/dashboard/admin/transactions", label: "Transactions" },
+    { href: "/dashboard/admin/profile", label: "Profile" },
   ],
 };
 
