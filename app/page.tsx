@@ -1,17 +1,26 @@
-import Link from "next/link";
+import Categories from "@/components/home/Categories";
+import FeaturedPackages from "@/components/home/FeaturedPackages";
+import Gallery from "@/components/home/Gallery";
+import Hero from "@/components/home/Hero";
+import HowItWorks from "@/components/home/HowItWorks";
+import PartnerCTA from "@/components/home/PartnerCTA";
+import Testimonials from "@/components/home/Testimonials";
+import Ticker from "@/components/home/Ticker";
+import WhyChoose from "@/components/home/WhyChoose";
+import MotionProvider from "@/components/MotionProvider";
 
 export default function HomePage() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20">
-      <h1 className="max-w-2xl text-4xl font-bold text-leaf sm:text-6xl">
-        Good food for your next gathering
-      </h1>
-      <p className="mt-4 max-w-xl text-lg">
-        Compare catering packages and book for weddings, birthdays and office events.
-      </p>
-      <Link href="/packages" className="mt-8 inline-block rounded-lg bg-leaf px-6 py-3 font-semibold text-white hover:bg-leaf-dark">
-        Explore catering services
-      </Link>
-    </section>
+    <MotionProvider>
+      <Hero />
+      <Ticker />
+      <FeaturedPackages />
+      <HowItWorks />
+      <Gallery />
+      <Categories />
+      <WhyChoose />
+      <Testimonials />
+      <PartnerCTA />
+    </MotionProvider>
   );
 }
