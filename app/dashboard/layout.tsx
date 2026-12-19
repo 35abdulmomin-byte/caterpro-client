@@ -45,8 +45,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (isPending) return;
     if (!session) router.replace("/login");
-    else if (!allowed) router.replace(`/dashboard/${role}`);
-  }, [isPending, session, allowed, role, router]);
+    else if (!allowed) router.replace("/unauthorized");
+  }, [isPending, session, allowed, router]);
 
   if (isPending || !allowed) return <p className="py-20 text-center">Loading dashboard...</p>;
 
