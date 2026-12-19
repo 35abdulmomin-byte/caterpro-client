@@ -4,27 +4,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { FcGoogle } from "react-icons/fc";
+import { AuthShell, PasswordInput, authInput } from "@/components/AuthShell";
 import { authClient } from "@/lib/auth-client";
-
-const input = "w-full rounded-lg border border-leaf/30 bg-white px-3 py-2";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-
     setLoading(true);
-    const { error } = await authClient.signIn.email({
-      email: String(data.get("email")).trim(),
-      password: String(data.get("password")),
-    });
+    const { error } = await authClient.signIn.email({ email: email.trim(), password });
     setLoading(false);
 
     if (error) return toast.error(error.message || "Invalid email or password");
-    toast.success("Logged in");
+    toast.success("Welcome back");
     router.push("/");
   }
 
@@ -34,21 +31,37 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md px-4 py-14">
-      <h1 className="mb-6 text-3xl font-bold text-leaf">Welcome back</h1>
+    <AuthShell title="Welcome back" subtitle="Login to manage your bookings and events.">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input name="email" type="email" placeholder="Email" aria-label="Email" required className={input} />
-        <input name="password" type="password" placeholder="Password" aria-label="Password" required className={input} />
-        <button disabled={loading} className="w-full rounded-lg bg-leaf py-2 font-semibold text-white disabled:opacity-60">
+        <input
+          required
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          placeholder="Email"
+          aria-label="Email"
+          className={authInput}
+        />
+        <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
+        <button disabled={loading} className="w-full rounded-xl bg-leaf py-3 font-semibold text-white transition hover:bg-leaf-dark disabled:opacity-60">
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
-      <button type="button" onClick={handleGoogle} className="mt-3 w-full rounded-lg border border-leaf py-2 font-semibold text-leaf">
-        Continue with Google
+
+      <p className="my-5 text-center text-sm text-ink/60">or</p>
+
+      <button
+        type="button"
+        onClick={handleGoogle}
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-leaf/30 bg-white py-3 font-semibold text-ink transition hover:bg-leaf/5"
+      >
+        <FcGoogle className="text-2xl" /> Continue with Google
       </button>
-      <p className="mt-4 text-center">
-        New here? <Link href="/register" className="font-semibold text-chili">Register</Link>
+
+      <p className="mt-6 text-center">
+        New to CaterPro? <Link href="/register" className="font-semibold text-chili underline">Create an account</Link>
       </p>
-    </section>
+    </AuthShell>
   );
 }
