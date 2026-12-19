@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { HiCollection, HiSearch } from "react-icons/hi";
+import { Card, EmptyState, ListSkeleton, PageHeader, StatusBadge, btnDanger, btnOutline, field } from "@/components/ui";
 import { api } from "@/lib/api";
 
 type Package = {
-  _id: string; name: string; description: string; categoryName: string; pricePerPerson: number;
-  minGuests: number; isVisible: boolean; menuItems: { name: string; category: string }[];
+  _id: string; name: string; description: string; image: string; categoryName: string;
+  pricePerPerson: number; minGuests: number; isVisible: boolean; menuItems: { name: string; category: string }[];
 };
-
-const input = "w-full rounded-lg border border-leaf/30 bg-white px-3 py-2";
 
 export default function AdminPackagesPage() {
   const [packages, setPackages] = useState<Package[] | null>(null);
@@ -56,40 +56,52 @@ export default function AdminPackagesPage() {
   );
 
   return (
-    <section className="p-6">
-      <h1 className="mb-1 text-3xl font-bold text-leaf">All packages</h1>
-      <p className="mb-4">{list.length} packages</p>
+    <section className="p-4 sm:p-6">
+      <PageHeader title="All packages" subtitle={`${list.length} ${list.length === 1 ? "package" : "packages"} on the platform`} />
 
       <div className="mb-5 grid max-w-xl gap-3 sm:grid-cols-2">
-        <input placeholder="Search by name" aria-label="Search by name" className={input} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select aria-label="Category" className={input} value={category} onChange={(e) => setCategory(e.target.value)}>
+        <div className="relative">
+          <HiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-ink/50" />
+          <input placeholder="Search by name" aria-label="Search by name" className={`${field} pl-11`} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <select aria-label="Category" className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All categories</option>
           {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
       </div>
 
-      {!packages ? <p>Loading...</p> : list.length === 0 ? <p>No packages found.</p> : (
-        <ul className="space-y-3">
+      {!packages ? (
+        <ListSkeleton />
+      ) : list.length === 0 ? (
+        <EmptyState Icon={HiCollection} title="No packages found" text="Packages created by managers will appear here." />
+      ) : (
+        <ul className="space-y-4">
           {list.map((p) => (
-            <li key={p._id} className="rounded-lg border border-leaf/10 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{p.name}</p>
-                  <p className="text-sm text-ink/70">{p.categoryName}, {p.pricePerPerson} BDT per person, min {p.minGuests} guests</p>
-                  <p className="text-sm">Visibility: <b>{p.isVisible ? "Visible" : "Hidden"}</b></p>
+            <li key={p._id}>
+              <Card className="transition hover:shadow-md">
+                <div className="flex flex-wrap gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt={p.name} className="h-24 w-32 shrink-0 rounded-xl object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-bold text-leaf">{p.name}</h2>
+                      <StatusBadge status={p.isVisible ? "visible" : "hidden"} />
+                    </div>
+                    <p className="text-sm text-ink/70">{p.categoryName}, {p.pricePerPerson} BDT per person, minimum {p.minGuests} guests</p>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" className={`${btnOutline} !px-4 !py-1.5 text-sm`} onClick={() => toggle(p)}>{p.isVisible ? "Hide" : "Show"}</button>
+                      <button type="button" className={btnDanger} onClick={() => remove(p)}>Remove</button>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex gap-4">
-                  <button type="button" className="text-leaf" onClick={() => toggle(p)}>{p.isVisible ? "Hide" : "Show"}</button>
-                  <button type="button" className="text-chili" onClick={() => remove(p)}>Remove</button>
-                </div>
-              </div>
-              <details className="mt-2">
-                <summary className="cursor-pointer text-leaf">Menu items ({p.menuItems.length})</summary>
-                <p className="mt-1 text-sm">{p.description}</p>
-                <ul className="mt-1 list-disc pl-5 text-sm">
-                  {p.menuItems.map((m, i) => <li key={i}>{m.name} ({m.category})</li>)}
-                </ul>
-              </details>
+                <details className="mt-3 rounded-xl bg-leaf/5 p-3 text-sm">
+                  <summary className="cursor-pointer font-semibold text-leaf">Menu items ({p.menuItems.length})</summary>
+                  <p className="mt-2">{p.description}</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {p.menuItems.map((m, i) => <li key={i}>{m.name} ({m.category})</li>)}
+                  </ul>
+                </details>
+              </Card>
             </li>
           ))}
         </ul>

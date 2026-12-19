@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { HiTag } from "react-icons/hi";
+import { Card, EmptyState, PageHeader, btnDanger, btnOutline, btnPrimary, field } from "@/components/ui";
 import { api } from "@/lib/api";
 
 type Category = { _id: string; name: string; description: string; image: string };
 
-const input = "w-full rounded-lg border border-leaf/30 bg-white px-3 py-2";
 const empty = { name: "", description: "", image: "" };
 
 export default function AdminCategoriesPage() {
@@ -61,33 +62,46 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <section className="p-6">
-      <h1 className="mb-5 text-3xl font-bold text-leaf">Catering categories</h1>
+    <section className="p-4 sm:p-6">
+      <PageHeader title="Catering categories" subtitle="Group packages by the kind of event they suit." />
 
-      <form onSubmit={handleSubmit} className="mb-8 grid max-w-xl gap-3">
-        <input required placeholder="Category name" aria-label="Category name" className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <input required placeholder="Description" aria-label="Description" className={input} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <input required type="url" placeholder="Image URL" aria-label="Image URL" className={input} value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
-        <div className="flex gap-3">
-          <button disabled={saving} className="rounded-lg bg-leaf px-6 py-2 font-semibold text-white disabled:opacity-60">
-            {saving ? "Saving..." : editId ? "Update category" : "Add category"}
-          </button>
-          {editId && <button type="button" onClick={reset} className="rounded-lg border border-leaf px-6 py-2">Cancel</button>}
-        </div>
-      </form>
+      <Card className="mb-8 max-w-2xl">
+        <h2 className="mb-4 text-lg font-bold text-leaf">{editId ? "Edit category" : "Add a category"}</h2>
+        <form onSubmit={handleSubmit} className="grid gap-3">
+          <input required placeholder="Category name" aria-label="Category name" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input required placeholder="Short description" aria-label="Description" className={field} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <input required placeholder="Image URL or path (for example /food-2.jpg)" aria-label="Image" className={field} value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
+          <div className="flex gap-3">
+            <button disabled={saving} className={btnPrimary}>{saving ? "Saving..." : editId ? "Update category" : "Add category"}</button>
+            {editId && <button type="button" onClick={reset} className={btnOutline}>Cancel</button>}
+          </div>
+        </form>
+      </Card>
 
-      {!categories ? <p>Loading...</p> : categories.length === 0 ? <p>No categories yet.</p> : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {!categories ? (
+        <div className="h-48 animate-pulse rounded-2xl bg-leaf/10" role="status" aria-label="Loading" />
+      ) : categories.length === 0 ? (
+        <EmptyState Icon={HiTag} title="No categories yet" text="Add your first category above." />
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {categories.map((c) => (
-            <article key={c._id} className="flex h-full flex-col overflow-hidden rounded-xl border border-leaf/10 bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.image} alt={c.name} className="h-36 w-full object-cover" />
+            <article key={c._id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-leaf/10 bg-white shadow-sm transition hover:shadow-lg">
+              <div className="h-40 overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+              </div>
               <div className="flex flex-1 flex-col p-4">
                 <h2 className="text-lg font-bold text-leaf">{c.name}</h2>
-                <p className="mb-3 text-ink/70">{c.description}</p>
-                <div className="mt-auto flex gap-4">
-                  <button type="button" className="text-leaf" onClick={() => { setEditId(c._id); setForm({ name: c.name, description: c.description, image: c.image }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
-                  <button type="button" className="text-chili" onClick={() => handleDelete(c._id)}>Delete</button>
+                <p className="mb-4 line-clamp-2 text-ink/70">{c.description}</p>
+                <div className="mt-auto flex gap-2">
+                  <button
+                    type="button"
+                    className={`${btnOutline} !px-4 !py-1.5 text-sm`}
+                    onClick={() => { setEditId(c._id); setForm({ name: c.name, description: c.description, image: c.image }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  >
+                    Edit
+                  </button>
+                  <button type="button" className={btnDanger} onClick={() => handleDelete(c._id)}>Delete</button>
                 </div>
               </div>
             </article>

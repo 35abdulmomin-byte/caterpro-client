@@ -1,5 +1,16 @@
 type IconComponent = React.ComponentType<{ className?: string }>;
 
+export const field =
+  "w-full rounded-xl border border-leaf/25 bg-white px-4 py-2.5 outline-none transition focus:border-leaf focus:ring-2 focus:ring-marigold/60";
+export const btnPrimary =
+  "rounded-lg bg-leaf px-5 py-2 font-semibold text-white transition hover:bg-leaf-dark disabled:opacity-60";
+export const btnOutline =
+  "rounded-lg border border-leaf px-5 py-2 font-semibold text-leaf transition hover:bg-leaf hover:text-white disabled:opacity-60";
+export const btnDanger =
+  "rounded-lg border border-chili px-4 py-2 text-sm font-semibold text-chili transition hover:bg-chili/10 disabled:opacity-60";
+export const rowClass = "border-t border-leaf/10 transition hover:bg-leaf/[0.03]";
+export const cell = "px-4 py-3";
+
 export function PageHeader({
   title,
   subtitle,
@@ -36,6 +47,10 @@ const badgeStyles: Record<string, string> = {
   cancelled: "bg-slate-200 text-slate-700",
   failed: "bg-rose-100 text-rose-800",
   refunded: "bg-slate-200 text-slate-700",
+  active: "bg-emerald-100 text-emerald-800",
+  inactive: "bg-rose-100 text-rose-800",
+  visible: "bg-emerald-100 text-emerald-800",
+  hidden: "bg-slate-200 text-slate-700",
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -65,5 +80,31 @@ export function ListSkeleton({ count = 3 }: { count?: number }) {
         <div key={i} className="h-36 animate-pulse rounded-2xl bg-leaf/10" />
       ))}
     </div>
+  );
+}
+
+export function TableWrap({ heads, children }: { heads: string[]; children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-leaf/10 bg-white shadow-sm">
+      <table className="w-full min-w-max text-left">
+        <thead className="bg-leaf/5 text-sm text-leaf">
+          <tr>{heads.map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Avatar({ name, image }: { name: string; image?: string }) {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-leaf font-bold text-white">
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+      ) : (
+        name.charAt(0).toUpperCase()
+      )}
+    </span>
   );
 }

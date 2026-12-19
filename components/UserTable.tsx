@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { HiSearch, HiUsers } from "react-icons/hi";
+import { Avatar, EmptyState, PageHeader, StatusBadge, TableWrap, btnDanger, btnOutline, cell, field, rowClass } from "@/components/ui";
 import { api } from "@/lib/api";
 
 type User = {
-  _id: string; name: string; email: string; role: string; status?: string;
-  phone?: string; businessName?: string; packageCount?: number; bookingCount?: number;
+  _id: string; name: string; email: string; image?: string; role: string; status?: string;
+  businessName?: string; packageCount?: number; bookingCount?: number;
 };
 
 export default function UserTable({ role }: { role: "customer" | "manager" }) {
@@ -39,53 +41,72 @@ export default function UserTable({ role }: { role: "customer" | "manager" }) {
     }
   }
 
+  const heads = isManager ? ["Manager", "Email", "Packages", "Bookings", "Status", "Actions"] : ["Customer", "Email", "Actions"];
+
   return (
-    <section className="p-6">
-      <h1 className="mb-4 text-3xl font-bold text-leaf">{isManager ? "Catering managers" : "Customers"}</h1>
-      <input
-        placeholder="Search by name or email" aria-label="Search by name or email"
-        className="mb-5 w-full max-w-sm rounded-lg border border-leaf/30 bg-white px-3 py-2"
-        value={search} onChange={(e) => setSearch(e.target.value)}
+    <section className="p-4 sm:p-6">
+      <PageHeader
+        title={isManager ? "Catering managers" : "Customers"}
+        subtitle={isManager ? "Activate or deactivate catering partners." : "Promote customers to manager or admin."}
       />
 
-      {!users ? <p>Loading...</p> : users.length === 0 ? <p>No users found.</p> : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-max bg-white text-left">
-            <thead>
-              <tr>
-                {["Name", "Email", ...(isManager ? ["Packages", "Bookings", "Status"] : []), "Actions"].map((h) => (
-                  <th key={h} className="p-3">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => {
-                const inactive = u.status === "inactive";
-                return (
-                  <tr key={u._id} className="border-t border-leaf/10">
-                    <td className="p-3">{u.businessName || u.name}</td>
-                    <td className="p-3">{u.email}</td>
-                    {isManager && <td className="p-3">{u.packageCount}</td>}
-                    {isManager && <td className="p-3">{u.bookingCount}</td>}
-                    {isManager && <td className="p-3">{inactive ? "Inactive" : "Active"}</td>}
-                    <td className="flex gap-4 p-3">
-                      {isManager ? (
-                        <button type="button" className={inactive ? "text-leaf" : "text-chili"} onClick={() => change(u._id, "status", { status: inactive ? "active" : "inactive" }, `${inactive ? "Activate" : "Deactivate"} ${u.name}?`)}>
-                          {inactive ? "Activate" : "Deactivate"}
+      <div className="relative mb-5 max-w-sm">
+        <HiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-ink/50" />
+        <input
+          placeholder="Search by name or email"
+          aria-label="Search by name or email"
+          className={`${field} pl-11`}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {!users ? (
+        <div className="h-48 animate-pulse rounded-2xl bg-leaf/10" role="status" aria-label="Loading" />
+      ) : users.length === 0 ? (
+        <EmptyState Icon={HiUsers} title="No users found" text="Try a different search." />
+      ) : (
+        <TableWrap heads={heads}>
+          {users.map((u) => {
+            const inactive = u.status === "inactive";
+            return (
+              <tr key={u._id} className={rowClass}>
+                <td className={cell}>
+                  <div className="flex items-center gap-3">
+                    <Avatar name={u.businessName || u.name} image={u.image} />
+                    <span className="font-semibold">{u.businessName || u.name}</span>
+                  </div>
+                </td>
+                <td className={cell}>{u.email}</td>
+                {isManager && <td className={cell}>{u.packageCount}</td>}
+                {isManager && <td className={cell}>{u.bookingCount}</td>}
+                {isManager && <td className={cell}><StatusBadge status={inactive ? "inactive" : "active"} /></td>}
+                <td className={cell}>
+                  <div className="flex flex-wrap gap-2">
+                    {isManager ? (
+                      <button
+                        type="button"
+                        className={inactive ? `${btnOutline} !px-4 !py-1.5 text-sm` : btnDanger}
+                        onClick={() => change(u._id, "status", { status: inactive ? "active" : "inactive" }, `${inactive ? "Activate" : "Deactivate"} ${u.name}?`)}
+                      >
+                        {inactive ? "Activate" : "Deactivate"}
+                      </button>
+                    ) : (
+                      <>
+                        <button type="button" className={`${btnOutline} !px-4 !py-1.5 text-sm`} onClick={() => change(u._id, "role", { role: "manager" }, `Make ${u.name} a catering manager?`)}>
+                          Make manager
                         </button>
-                      ) : (
-                        <>
-                          <button type="button" className="text-leaf" onClick={() => change(u._id, "role", { role: "manager" }, `Make ${u.name} a catering manager?`)}>Make manager</button>
-                          <button type="button" className="text-chili" onClick={() => change(u._id, "role", { role: "admin" }, `Make ${u.name} an admin?`)}>Make admin</button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        <button type="button" className={btnDanger} onClick={() => change(u._id, "role", { role: "admin" }, `Make ${u.name} an admin?`)}>
+                          Make admin
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </TableWrap>
       )}
     </section>
   );

@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Avatar, Card, PageHeader, btnPrimary, field } from "@/components/ui";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-
-const input = "w-full rounded-lg border border-leaf/30 bg-white px-3 py-2";
 
 const empty = {
   name: "", email: "", image: "", phone: "", address: "",
@@ -44,46 +43,63 @@ export default function ProfileForm() {
     }
   }
 
-  if (loading) return <p className="p-10 text-center">Loading...</p>;
+  if (loading) {
+    return <div className="m-6 h-72 max-w-2xl animate-pulse rounded-2xl bg-leaf/10" role="status" aria-label="Loading" />;
+  }
+
+  const label = "block text-sm font-medium";
 
   return (
-    <section className="max-w-xl p-6">
-      <h1 className="mb-6 text-3xl font-bold text-leaf">My profile</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block">Full name
-          <input required className={input} value={form.name} onChange={(e) => set("name", e.target.value)} />
-        </label>
-        <label className="block">Email
-          <input disabled className={`${input} opacity-60`} value={form.email} />
-        </label>
-        <label className="block">Profile image URL
-          <input type="url" className={input} value={form.image} onChange={(e) => set("image", e.target.value)} />
-        </label>
-        <label className="block">Contact number
-          <input type="tel" className={input} value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-        </label>
-        <label className="block">Address
-          <input className={input} value={form.address} onChange={(e) => set("address", e.target.value)} />
-        </label>
+    <section className="p-4 sm:p-6">
+      <PageHeader title="My profile" subtitle="Keep your details up to date." />
+
+      <Card className="mb-6 flex max-w-2xl items-center gap-4">
+        <span className="scale-150 pr-2"><Avatar name={form.name || "?"} image={form.image} /></span>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold text-leaf">{form.name}</p>
+          <p className="truncate text-ink/70">{form.email}</p>
+          <span className="mt-1 inline-block rounded-full bg-marigold px-3 py-0.5 text-xs font-semibold capitalize text-leaf-dark">{form.role}</span>
+        </div>
+      </Card>
+
+      <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+        <Card className="space-y-4">
+          <h2 className="text-lg font-bold text-leaf">Personal information</h2>
+          <label className={label}>Full name
+            <input required className={`${field} mt-1 font-normal`} value={form.name} onChange={(e) => set("name", e.target.value)} />
+          </label>
+          <label className={label}>Email
+            <input disabled className={`${field} mt-1 font-normal opacity-60`} value={form.email} />
+          </label>
+          <label className={label}>Profile image URL
+            <input type="url" className={`${field} mt-1 font-normal`} value={form.image} onChange={(e) => set("image", e.target.value)} />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={label}>Contact number
+              <input type="tel" className={`${field} mt-1 font-normal`} value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+            </label>
+            <label className={label}>Address
+              <input className={`${field} mt-1 font-normal`} value={form.address} onChange={(e) => set("address", e.target.value)} />
+            </label>
+          </div>
+        </Card>
 
         {isManager && (
-          <>
-            <h2 className="pt-2 text-xl font-bold text-leaf">Business information</h2>
-            <label className="block">Business name
-              <input required className={input} value={form.businessName} onChange={(e) => set("businessName", e.target.value)} />
+          <Card className="space-y-4">
+            <h2 className="text-lg font-bold text-leaf">Business information</h2>
+            <label className={label}>Business name
+              <input required className={`${field} mt-1 font-normal`} value={form.businessName} onChange={(e) => set("businessName", e.target.value)} />
             </label>
-            <label className="block">Business description
-              <textarea className={input} value={form.businessDescription} onChange={(e) => set("businessDescription", e.target.value)} />
+            <label className={label}>Business description
+              <textarea rows={3} className={`${field} mt-1 font-normal`} value={form.businessDescription} onChange={(e) => set("businessDescription", e.target.value)} />
             </label>
-            <label className="block">Business image URL
-              <input type="url" className={input} value={form.businessImage} onChange={(e) => set("businessImage", e.target.value)} />
+            <label className={label}>Business image URL
+              <input type="url" className={`${field} mt-1 font-normal`} value={form.businessImage} onChange={(e) => set("businessImage", e.target.value)} />
             </label>
-          </>
+          </Card>
         )}
 
-        <button disabled={saving} className="rounded-lg bg-leaf px-6 py-2 font-semibold text-white disabled:opacity-60">
-          {saving ? "Saving..." : "Save changes"}
-        </button>
+        <button disabled={saving} className={btnPrimary}>{saving ? "Saving..." : "Save changes"}</button>
       </form>
     </section>
   );
