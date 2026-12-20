@@ -5,10 +5,8 @@ CaterPro is an online catering service management platform. Customers explore ca
 This repository contains the **Next.js client**. The Express API lives in a separate repository: `caterpro-server`.
 
 ## Live URL
-
-- Client: https://your-client-url.vercel.app
-- Server API: https://your-server-url.vercel.app
-
+- Client: https://caterpro-client-seven.vercel.app
+- Server API: https://caterpro-server-blush.vercel.app
 ## Purpose
 
 Booking food for weddings, birthdays and corporate events usually means calling several caterers, comparing menus and negotiating prices. CaterPro brings everything into one place with fixed per person prices, clear menus and an organised booking flow.
